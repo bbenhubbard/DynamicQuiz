@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111a52">
+<title>Quiz Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --stage:#111a52; --stage-hi:#1f2f8f; --ink:#141a40; --paper:#fffaf0; --paper-dim:#e9e3d3;
+  --coral:#ff6b5e; --sun:#ffd23f; --mint:#43d9a3; --sky:#62c6ff;
+  --p0:#ff6b5e; --p1:#ffd23f; --p2:#43d9a3; --p3:#62c6ff;
+  --u:min(1vw,1.78vh);
+  --font:"Bricolage Grotesque","Avenir Next","Trebuchet MS",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--stage);color:var(--paper);overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#app{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,var(--stage-hi) 0%,var(--stage) 62%)}
+
+/* ---------- public display ---------- */
+.stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;padding:calc(var(--u)*3) calc(var(--u)*5) calc(var(--u)*2)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:2em;font-size:calc(var(--u)*2.2);font-weight:700;color:var(--sun);min-height:1.4em}
+.hd .cat{color:var(--paper);opacity:.85;font-weight:500;margin-left:.6em}
+.hd .n{color:var(--paper);opacity:.75;font-weight:500;white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;gap:calc(var(--u)*4);align-items:center;padding:calc(var(--u)*1.5) 0}
+.body.has-media{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.qcol{display:flex;flex-direction:column;gap:calc(var(--u)*2.4);min-width:0}
+.q{font-size:calc(var(--u)*5);line-height:1.12;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.q.m{font-size:calc(var(--u)*3.9)} .q.l{font-size:calc(var(--u)*3.1);font-weight:700;line-height:1.2} .q.xl{font-size:calc(var(--u)*2.5);font-weight:700;line-height:1.25}
+.has-media .q{font-size:calc(var(--u)*4)} .has-media .q.m{font-size:calc(var(--u)*3.3)} .has-media .q.l{font-size:calc(var(--u)*2.7)} .has-media .q.xl{font-size:calc(var(--u)*2.3)}
+.opts{display:grid;gap:calc(var(--u)*1.1)}
+.opt{display:flex;align-items:center;gap:calc(var(--u)*1.6);font-size:calc(var(--u)*3);font-weight:600;padding:calc(var(--u)*.9) calc(var(--u)*1.6);border-radius:calc(var(--u)*1.4);background:rgba(255,250,240,.1);transition:background .3s,opacity .3s}
+.opt b{display:grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;background:var(--paper);color:var(--ink);font-size:.8em;flex:none}
+.opt.win{background:var(--mint);color:var(--ink)} .opt.win b{background:var(--ink);color:var(--mint)} .opt.lose{opacity:.35}
+.ans{align-self:flex-start;max-width:100%;background:var(--paper);color:var(--ink);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.6) calc(var(--u)*3);font-size:calc(var(--u)*4.4);font-weight:800;line-height:1.1;letter-spacing:-.01em;box-shadow:calc(var(--u)*.7) calc(var(--u)*.7) 0 var(--coral);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both;white-space:pre-line}
+.ans.l{font-size:calc(var(--u)*3.2)}
+@keyframes pop{from{transform:translateY(calc(var(--u)*2)) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.mcol{display:grid;place-items:center;min-height:0;height:100%;min-width:0}
+.mcol img,.mcol video,.mcol iframe{max-width:100%;max-height:calc(100dvh - var(--u)*30);border-radius:calc(var(--u)*1.2);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*4) rgba(5,8,40,.55);background:#000}
+.mcol iframe{width:100%;aspect-ratio:16/9;border:0}
+.mcol audio{width:100%}
+.big{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2)}
+.big h1{font-size:calc(var(--u)*11);line-height:.95;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.big h1.s{font-size:calc(var(--u)*8)}
+.big p{font-size:calc(var(--u)*3);max-width:30em;opacity:.9;line-height:1.3}
+.big .kick{font-size:calc(var(--u)*2.6);font-weight:700;color:var(--sun)}
+.chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1.5)}
+.chip{font-size:calc(var(--u)*2.8);font-weight:800;color:var(--ink);padding:.15em .7em;border-radius:99px}
+.board{display:grid;gap:calc(var(--u)*1.6);width:100%}
+.row{display:grid;grid-template-columns:calc(var(--u)*19) 1fr calc(var(--u)*9);align-items:center;gap:calc(var(--u)*2);font-size:calc(var(--u)*3.4);font-weight:800}
+.row .nm{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .bar{height:calc(var(--u)*5.2);background:rgba(255,250,240,.1);border-radius:99px;overflow:hidden;position:relative}
+.row .fill{height:100%;width:0;border-radius:99px;transition:width 1.1s cubic-bezier(.2,.9,.2,1);min-width:calc(var(--u)*5.2)}
+.row .sc{font-variant-numeric:tabular-nums;text-align:left}
+.row .gain{font-size:.5em;font-weight:600;opacity:.8;margin-left:.4em}
+.row.lead .nm{color:var(--sun)}
+.strip{display:flex;justify-content:center;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.2) calc(var(--u)*5);animation:pop .4s both}
+.strip span{font-size:calc(var(--u)*2.6);font-weight:800;color:var(--ink);padding:.15em .8em;border-radius:99px;font-variant-numeric:tabular-nums}
+.waiting{position:fixed;inset:auto 0 calc(var(--u)*2) 0;text-align:center;font-size:calc(var(--u)*1.8);opacity:.6}
+
+/* ---------- controls ---------- */
+.ctl{background:var(--paper);color:var(--ink);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.ctl.hidden{display:none}
+.btn{border:0;border-radius:14px;padding:12px 18px;background:#e4ddc9;color:var(--ink);font-weight:700;font-size:16px;min-height:48px}
+.btn:active{transform:scale(.97)}
+.btn.go{background:var(--coral);color:#fff;font-size:18px;padding:12px 26px;font-weight:800}
+.btn.pl{background:var(--c);display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:92px;padding:8px 14px;position:relative;box-shadow:inset 0 0 0 3px transparent}
+.btn.pl small{font-weight:600;opacity:.75;font-size:13px}
+.btn.pl.on{box-shadow:inset 0 0 0 4px var(--ink)}
+.btn.pl.on::after{content:"+"attr(data-pts);position:absolute;top:-8px;right:-6px;background:var(--ink);color:var(--paper);border-radius:99px;padding:1px 8px;font-size:13px}
+.btn:disabled{opacity:.4}
+.more{position:relative}
+.more summary{list-style:none;cursor:pointer}
+.more summary::-webkit-details-marker{display:none}
+.more .pop{position:absolute;bottom:56px;right:0;background:#fff;border-radius:14px;padding:10px;display:grid;gap:8px;min-width:230px;box-shadow:0 6px 30px rgba(0,0,0,.35);z-index:5}
+.pop label{display:flex;gap:8px;align-items:center;font-size:14px;justify-content:space-between}
+.pop .adj{display:flex;gap:4px;align-items:center}
+.pop .adj .btn{min-height:34px;padding:2px 12px}
+.sel{border:2px solid #cfc7b0;background:#fff;border-radius:12px;padding:8px 10px;min-height:44px;font-size:15px;max-width:230px}
+
+/* ---------- host (two-screen) ---------- */
+.host{flex:1;min-height:0;overflow:auto;padding:18px 22px;display:grid;gap:14px;align-content:start;max-width:1000px;width:100%;margin:0 auto}
+.hhd{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.hhd h2{font-size:20px;font-weight:800;color:var(--sun)}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 20px;display:grid;gap:10px}
+.card .t{font-size:24px;font-weight:800;line-height:1.2;white-space:pre-line}
+.card .a{font-size:30px;font-weight:800;background:var(--mint);border-radius:12px;padding:8px 14px;white-space:pre-line}
+.card .nt{font-size:15px;opacity:.85}
+.card .flag{font-size:14px;background:#ffe9a8;border-radius:8px;padding:6px 10px}
+.card .tag{font-size:14px;font-weight:700;opacity:.7}
+.card img{max-height:160px;max-width:100%;border-radius:10px;justify-self:start}
+.card ol{padding-left:1.4em;display:grid;gap:2px}
+.card ol li.win{font-weight:800;color:#0a7a52}
+
+/* ---------- setup ---------- */
+.setup{flex:1;overflow:auto;padding:24px 20px 60px}
+.setup .wrap{max-width:760px;margin:0 auto;display:grid;gap:18px}
+.setup h1{font-size:clamp(34px,7vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.panel{background:var(--paper);color:var(--ink);border-radius:20px;padding:18px 20px;display:grid;gap:12px}
+.panel h2{font-size:20px;font-weight:800}
+.panel p{font-size:15px;line-height:1.4;opacity:.85}
+.panel input[type=text],.panel input[type=url],.panel input[type=number],.panel select{border:2px solid #cfc7b0;background:#fff;border-radius:12px;padding:10px 12px;min-height:46px;width:100%;color:var(--ink)}
+.rowf{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rowf>input{flex:1;min-width:200px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.names label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.names .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.msg{font-size:14px;font-weight:700;padding:8px 12px;border-radius:10px}
+.msg.ok{background:#d6f5e8} .msg.err{background:#ffd9d4}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{flex:1;min-width:230px;border:2px solid #cfc7b0;border-radius:14px;padding:10px 12px;display:grid;gap:2px;cursor:pointer;background:#fff}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){border-color:var(--coral);background:#fff1ee}
+.seg label:has(input:focus-visible){outline:3px solid var(--sun)}
+.seg b{font-size:15px} .seg span{font-size:13px;opacity:.8}
+.sm{font-size:13px;opacity:.8}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:700;z-index:20;box-shadow:0 6px 30px rgba(0,0,0,.4);max-width:90vw}
+@media (orientation:portrait),(max-width:760px){
+  .body.has-media{grid-template-columns:1fr;align-content:center}
+}
+@media (max-width:760px){
+  .body.has-media{grid-template-columns:1fr}
+  .stage{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const COL=["var(--p0)","var(--p1)","var(--p2)","var(--p3)"];
+const BUILTIN=[["2024 Christmas quiz","data/quiz_2024.csv"],["House of Games","data/quiz_house_of_games.csv"],["2021 quiz (answers still to add)","data/quiz_2021.csv"]];
+const SAMPLE=`round,round_intro,category,question,answer,options,points,media,answer_media,notes
+Warm-up,Five quick ones to get going.,,What is the capital of Australia?,Canberra,Sydney | Canberra | Melbourne,1,,,
+Warm-up,,,How many legs does a spider have?,Eight,,1,,,
+Warm-up,,,Which planet is known as the Red Planet?,Mars,,1,,,Hint if stuck: it's named after a Roman god of war.
+Finale,Worth double.,,Which is the largest ocean on Earth?,The Pacific,,2,,,
+Finale,,,"What is the chemical symbol for gold?",Au,,2,,,`;
+
+const IS_TV=new URLSearchParams(location.search).get("view")==="tv";
+let DATA={title:"",rounds:[],source:""};
+let S=fresh();
+function fresh(){return{view:"setup",started:false,r:0,q:0,revealed:false,players:["Frank","Hazel","Katie"],awards:{},adj:[0,0,0,0],mid:"off",margin:2,midNow:false,mode:"single",media:{n:0,cmd:""},hideBar:false}}
+
+/* ---------- sync between host and TV window ---------- */
+const chan=("BroadcastChannel" in window)?new BroadcastChannel("quiz-night"):null;
+function send(msg){try{if(chan)chan.postMessage(msg);else store.set("quiz.sync",{t:Date.now(),msg})}catch(e){}}
+function onMsg(m){
+  if(!m)return;
+  if(IS_TV&&m.type==="state"){S=m.S;DATA=m.DATA;render();applyMedia()}
+  if(!IS_TV&&m.type==="hello")broadcast();
+}
+if(chan)chan.onmessage=e=>onMsg(e.data);
+window.addEventListener("storage",e=>{if(!chan&&e.key==="quiz.sync"&&e.newValue){try{onMsg(JSON.parse(e.newValue).msg)}catch(_){}}});
+function broadcast(){send({type:"state",S,DATA})}
+
+/* ---------- csv + data ---------- */
+function parseCSV(t){
+  t=t.replace(/^\uFEFF/,"");const out=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===","){row.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);out.push(row);row=[];f=""}
+    else f+=c}
+  if(f!==""||row.length){row.push(f);out.push(row)}
+  return out.filter(r=>r.some(x=>x.trim()!==""));
+}
+const ALIAS={round:["round","section","round_title"],round_intro:["round_intro","intro","round_description","description"],category:["category","topic","theme"],question:["question","q","clue"],answer:["answer","a"],options:["options","choices","option"],points:["points","pts","score","value"],media:["media","image","picture","audio","video","media_url"],answer_media:["answer_media","answer_image","answer_picture"],notes:["notes","note","host_notes"],review:["review","check"]};
+function buildData(text,source){
+  const rows=parseCSV(text);if(rows.length<2)throw new Error("The file has no question rows.");
+  const head=rows[0].map(h=>h.trim().toLowerCase().replace(/[\s-]+/g,"_"));
+  const idx={};for(const k in ALIAS){const i=head.findIndex(h=>ALIAS[k].includes(h));if(i>=0)idx[k]=i}
+  if(idx.question==null)throw new Error("Couldn't find a “question” column in the header row.");
+  const rounds=[];const map={};let last="Round 1";
+  for(const r of rows.slice(1)){
+    const g=k=>idx[k]==null?"":(r[idx[k]]||"").trim();
+    const question=g("question"),media=g("media");if(!question&&!media)continue;
+    const title=g("round")||last;last=title;
+    if(!map[title]){map[title]={title,intro:"",qs:[]};rounds.push(map[title])}
+    const R=map[title];if(!R.intro&&g("round_intro"))R.intro=g("round_intro");
+    const pts=parseFloat(g("points"));
+    R.qs.push({question,answer:g("answer"),options:g("options")?g("options").split("|").map(s=>s.trim()).filter(Boolean):[],points:isNaN(pts)?1:pts,media,answer_media:g("answer_media"),category:g("category"),notes:g("notes"),review:g("review")});
+  }
+  if(!rounds.length)throw new Error("No questions found.");
+  return{title:"",rounds,source:source||""};
+}
+function sheetUrl(u){
+  u=u.trim();let m;
+  if(/\/spreadsheets\/d\/e\//.test(u)){return /output=csv/.test(u)?u:u.replace(/\/pub[^?]*/,"/pub")+(u.includes("?")?"&":"?")+"output=csv"}
+  if((m=u.match(/\/spreadsheets\/d\/([\w-]+)/))){const g=u.match(/[#&?]gid=(\d+)/);return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${g?"&gid="+g[1]:""}`}
+  return u;
+}
+async function loadFrom(url,label){
+  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("The link returned an error ("+res.status+").");
+  const text=await res.text();if(/^\s*<(!doctype|html)/i.test(text))throw new Error("That link opened a web page, not CSV. In Google Sheets use File → Share → Publish to web → CSV.");
+  return setData(text,label||url);
+}
+function setData(text,label){DATA=buildData(text,label);store.set("quiz.data",{text,label});return DATA}
+
+/* ---------- state ---------- */
+function act(fn){fn();S.hideBar=S.hideBar;store.set("quiz.state",S);render();broadcast()}
+const cur=()=>DATA.rounds[S.r];
+const curQ=()=>cur()&&cur().qs[S.q];
+function scores(){
+  const n=S.players.length,t=Array(n).fill(0);
+  for(const k in S.awards){const [r,q]=k.split("-").map(Number);const pts=(DATA.rounds[r]&&DATA.rounds[r].qs[q]&&DATA.rounds[r].qs[q].points);const p=pts==null?1:pts;S.awards[k].forEach(i=>{if(i<n)t[i]+=p})}
+  return t.map((v,i)=>v+(S.adj[i]||0));
+}
+function roundGain(r){
+  const n=S.players.length,t=Array(n).fill(0);
+  for(const k in S.awards){const [rr,q]=k.split("-").map(Number);if(rr!==r)continue;const p=DATA.rounds[r].qs[q].points;S.awards[k].forEach(i=>{if(i<n)t[i]+=p})}
+  return t;
+}
+function toggleAward(i){
+  if(S.view!=="q"||i>=S.players.length)return;
+  act(()=>{const k=S.r+"-"+S.q;const a=new Set(S.awards[k]||[]);a.has(i)?a.delete(i):a.add(i);if(a.size)S.awards[k]=[...a];else delete S.awards[k]});
+}
+function next(){
+  act(()=>{
+    const last=DATA.rounds.length-1;
+    switch(S.view){
+      case "setup":S.view="title";break;
+      case "title":S.r=0;S.view="intro";break;
+      case "intro":S.q=0;S.revealed=false;S.view="q";break;
+      case "q":
+        if(!S.revealed)S.revealed=true;
+        else if(S.q<cur().qs.length-1){S.q++;S.revealed=false}
+        else S.view=S.r<last?"scores":"final";
+        S.midNow=false;break;
+      case "scores":S.r++;S.view="intro";break;
+    }
+  });
+}
+function back(){
+  act(()=>{
+    switch(S.view){
+      case "q":
+        if(S.revealed)S.revealed=false;
+        else if(S.q>0){S.q--;S.revealed=true}
+        else S.view="intro";break;
+      case "intro":if(S.r>0){S.r--;S.q=cur().qs.length-1;S.revealed=true;S.view="scores"}else S.view="title";break;
+      case "scores":case "final":S.view="q";S.q=cur().qs.length-1;S.revealed=true;break;
+      case "title":S.view="setup";break;
+    }
+  });
+}
+function primaryLabel(){
+  switch(S.view){
+    case "title":return "Start round 1";
+    case "intro":return "Show first question";
+    case "q":if(!S.revealed)return "Reveal answer";
+      if(S.q<cur().qs.length-1)return "Next question";
+      return S.r<DATA.rounds.length-1?"Show scores":"Show final scores";
+    case "scores":return "Start round "+(S.r+2);
+    case "final":return "Play again";
+    default:return "Start";
+  }
+}
+function primary(){if(S.view==="final"){act(()=>{S.view="setup"});return}next()}
+function gotoRound(i){act(()=>{S.r=i;S.q=0;S.revealed=false;S.view="intro"})}
+function startNew(){act(()=>{S.started=true;S.awards={};S.adj=[0,0,0,0];S.r=0;S.q=0;S.revealed=false;S.midNow=false;S.view="title"})}
+function resume(){act(()=>{if(S.view==="setup")S.view="title"})}
+function mediaCmd(cmd){act(()=>{S.media={n:S.media.n+1,cmd}})}
+
+/* ---------- media ---------- */
+function mediaKind(u){
+  if(/(youtube\.com|youtu\.be)/i.test(u))return"yt";
+  if(/drive\.google\.com/i.test(u))return"drive";
+  const p=u.split("?")[0].toLowerCase();
+  if(/\.(mp3|m4a|wav|ogg|aac|flac)$/.test(p))return"audio";
+  if(/\.(mp4|webm|mov|m4v|ogv)$/.test(p))return"video";
+  return"img";
+}
+function mediaHTML(u){
+  if(!u)return"";const k=mediaKind(u);
+  if(k==="yt"){const m=u.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);if(!m)return"";return `<iframe id="mediaEl" src="https://www.youtube.com/embed/${m[1]}?rel=0&playsinline=1&enablejsapi=1" allow="autoplay;encrypted-media;fullscreen" allowfullscreen></iframe>`}
+  if(k==="drive"){const m=u.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);if(!m)return"";const id=m[1]||m[2];
+    return `<img id="mediaEl" alt="" src="https://drive.google.com/thumbnail?id=${id}&sz=w1600" onerror="this.outerHTML='<iframe id=mediaEl src=\\'https://drive.google.com/file/d/${id}/preview\\' allow=autoplay allowfullscreen></iframe>'">`}
+  if(k==="audio")return `<audio id="mediaEl" src="${esc(u)}" controls preload="auto"></audio>`;
+  if(k==="video")return `<video id="mediaEl" src="${esc(u)}" controls playsinline preload="auto"></video>`;
+  return `<img id="mediaEl" alt="" src="${esc(u)}">`;
+}
+const isPlayable=u=>u&&["yt","audio","video"].includes(mediaKind(u));
+let lastMediaN=0;
+function applyMedia(){
+  if(S.media.n===lastMediaN)return;lastMediaN=S.media.n;
+  const el=$("#mediaEl");if(!el)return;
+  if(el.tagName==="IFRAME")try{el.contentWindow.postMessage(JSON.stringify({event:"command",func:S.media.cmd==="play"?"playVideo":"pauseVideo",args:[]}),"*")}catch(e){}
+  else if(el.play){S.media.cmd==="play"?el.play().catch(()=>{}):el.pause()}
+}
+
+/* ---------- public display ---------- */
+const sizeCls=t=>t.length>230?"xl":t.length>120?"l":t.length>70?"m":"";
+function playersChips(){return S.players.map((p,i)=>`<span class="chip" style="background:${COL[i]}">${esc(p)}</span>`).join("")}
+function board(final){
+  const t=scores(),max=Math.max(1,...t),g=S.view==="scores"?roundGain(S.r):null;
+  const order=t.map((v,i)=>i).sort((a,b)=>t[b]-t[a]);
+  return `<div class="board">${order.map((i,pos)=>`<div class="row ${t[i]===t[order[0]]&&t[i]>0?"lead":""}"><div class="nm">${esc(S.players[i])}</div><div class="bar"><div class="fill" data-w="${t[i]/max*100}" style="background:${COL[i]}"></div></div><div class="sc">${fmt(t[i])}${g&&g[i]?`<span class="gain">+${fmt(g[i])}</span>`:""}</div></div>`).join("")}</div>`;
+}
+const fmt=n=>Number.isInteger(n)?n:n.toFixed(1);
+function displayHTML(){
+  const v=S.view==="setup"?"title":S.view;
+  const R=cur(),nR=DATA.rounds.length;
+  if(!R&&v!=="title")return"";
+  if(v==="title"){
+    const nq=DATA.rounds.reduce((a,r)=>a+r.qs.length,0);
+    return `<div class="big"><div class="kick">${nR?`${nR} round${nR>1?"s":""}, ${nq} questions`:"Getting ready"}</div><h1>${esc(DATA.title||"Quiz night")}</h1><div class="chips">${playersChips()}</div></div>`;
+  }
+  if(v==="intro")return `<div class="big"><div class="kick">Round ${S.r+1} of ${nR}</div><h1 class="${R.title.length>28?"s":""}">${esc(R.title)}</h1>${R.intro?`<p>${esc(R.intro)}</p>`:""}<p style="opacity:.7">${R.qs.length} question${R.qs.length>1?"s":""}</p></div>`;
+  if(v==="scores")return `<div class="big" style="gap:calc(var(--u)*3)"><h1 class="s">Scores after ${esc(R.title)}</h1>${board()}</div>`;
+  if(v==="final"){
+    const t=scores(),m=Math.max(...t),w=t.map((v,i)=>v===m?S.players[i]:null).filter(Boolean);
+    return `<div class="big" style="gap:calc(var(--u)*3)"><div class="kick">${w.length>1?"It's a tie between":"The winner is"}</div><h1>${esc(w.join(" and "))}</h1>${board()}</div>`;
+  }
+  const q=curQ();const ansMedia=S.revealed&&q.answer_media;const media=ansMedia||q.media;
+  const win=S.revealed&&q.options.length?winIndex(q):-1;
+  const mh=mediaHTML(media);
+  return `<div class="hd"><div>${esc(R.title)}${q.category?`<span class="cat">${esc(q.category)}</span>`:""}</div><div class="n">${S.q+1} of ${R.qs.length}${q.points!==1?`, worth ${fmt(q.points)}`:""}</div></div>
+  <div class="body ${mh?"has-media":""}"><div class="qcol"><div class="q ${sizeCls(q.question)}">${q.question.split("\n").map(l=>`<span style="display:block;margin-top:.35em">${esc(l)}</span>`).join("")}</div>
+  ${q.options.length?`<div class="opts">${q.options.map((o,i)=>`<div class="opt ${win>=0?(i===win?"win":"lose"):""}"><b>${"ABCDEFGH"[i]||i+1}</b>${esc(o)}</div>`).join("")}</div>`:""}
+  ${S.revealed&&q.answer&&!(q.options.length&&win>=0&&false)?`<div class="ans ${q.answer.length>40?"l":""}">${esc(q.answer)}</div>`:""}</div>
+  ${mh?`<div class="mcol">${mh}</div>`:""}</div>`;
+}
+function winIndex(q){
+  const a=q.answer.trim().toLowerCase();if(!a)return-1;
+  let i=q.options.findIndex(o=>o.toLowerCase()===a);
+  if(i<0&&/^[a-h]$/.test(a))i=a.charCodeAt(0)-97;
+  return i<q.options.length?i:-1;
+}
+function stripVisible(){
+  if(S.view!=="q")return false;
+  if(S.midNow||S.mid==="always")return true;
+  if(S.mid==="close"){const t=scores().slice().sort((a,b)=>b-a);return t.length>1&&t[0]>0&&t[0]-t[1]<=S.margin}
+  return false;
+}
+function stripHTML(){const t=scores();return S.players.map((p,i)=>`<span style="background:${COL[i]}">${esc(p)} ${fmt(t[i])}</span>`).join("")}
+
+/* ---------- controls ---------- */
+function controlsHTML(){
+  const q=S.view==="q"?curQ():null,k=S.r+"-"+S.q,aw=S.awards[k]||[],t=scores();
+  const canMedia=q&&isPlayable(S.revealed&&q.answer_media||q.media);
+  return `<button class="btn" data-act="back" aria-label="Go back">Back</button>
+  <button class="btn go" data-act="primary">${primaryLabel()}</button>
+  ${S.players.map((p,i)=>`<button class="btn pl ${aw.includes(i)?"on":""}" style="--c:${COL[i]}" data-pts="${q?fmt(q.points):""}" data-act="award" data-i="${i}" ${q?"":"disabled"} aria-pressed="${aw.includes(i)}">${esc(p)}<small>${fmt(t[i])} pts</small></button>`).join("")}
+  <details class="more"><summary class="btn">More</summary><div class="pop">
+    <button class="btn" data-act="scoresnow" ${S.view==="q"?"":"disabled"}>${S.midNow?"Hide scores":"Show scores on screen"}</button>
+    ${canMedia?`<div class="rowf"><button class="btn" data-act="play">Play</button><button class="btn" data-act="pause">Pause</button></div>`:""}
+    <label>Jump to round<select class="sel" data-act="jump"><option value="">Choose…</option>${DATA.rounds.map((r,i)=>`<option value="${i}">${i+1}. ${esc(r.title)}</option>`).join("")}</select></label>
+    <label>Mid-round scores<select class="sel" data-act="mid"><option value="off" ${S.mid==="off"?"selected":""}>Never</option><option value="close" ${S.mid==="close"?"selected":""}>When close</option><option value="always" ${S.mid==="always"?"selected":""}>Always</option></select></label>
+    ${S.players.map((p,i)=>`<label>${esc(p)}<span class="adj"><button class="btn" data-act="adj" data-i="${i}" data-d="-1" aria-label="Take a point from ${esc(p)}">−</button><button class="btn" data-act="adj" data-i="${i}" data-d="1" aria-label="Give ${esc(p)} a point">+</button></span></label>`).join("")}
+    ${S.mode==="two"?`<button class="btn" data-act="tv">Open TV window</button>`:`<button class="btn" data-act="hidebar">Hide controls (tap screen to bring back)</button>`}
+    <button class="btn" data-act="setup">Setup</button>
+  </div></details>`;
+}
+function hostHTML(){
+  const R=cur(),q=S.view==="q"?curQ():null;let info="";
+  if(q){
+    info=`<div class="card"><div class="tag">${esc(R.title)}${q.category?", "+esc(q.category):""} – question ${S.q+1} of ${R.qs.length}${q.points!==1?", worth "+fmt(q.points):""}</div>
+      <div class="t">${esc(q.question)}</div>
+      ${q.options.length?`<ol type="A">${q.options.map((o,i)=>`<li class="${winIndex(q)===i?"win":""}">${esc(o)}</li>`).join("")}</ol>`:""}
+      ${q.media&&mediaKind(q.media)==="img"&&!/^https?:\/\/drive/.test(q.media)?`<img src="${esc(q.media)}" alt="">`:q.media?`<div class="nt">Media: ${esc(q.media)}</div>`:""}
+      ${q.answer_media&&mediaKind(q.answer_media)==="img"&&!/^https?:\/\/drive/.test(q.answer_media)?`<img src="${esc(q.answer_media)}" alt="">`:""}<div class="tag">Answer (only you can see this)</div><div class="a">${esc(q.answer||"No answer in the sheet")}</div>
+      ${q.notes?`<div class="nt">${esc(q.notes)}</div>`:""}${q.review?`<div class="flag">Check: ${esc(q.review)}</div>`:""}
+      <div class="tag">${S.revealed?"The TV is showing the answer":"The TV is not showing the answer yet"}</div></div>`;
+  }else{
+    info=`<div class="card"><div class="t">${{title:"Title screen",intro:"Round intro: "+(R?esc(R.title):""),scores:"Scoreboard after "+(R?esc(R.title):""),final:"Final scores"}[S.view]||""}</div><div class="nt">The TV window shows the same screen as you.</div></div>`;
+  }
+  return `<div class="host"><div class="hhd"><h2>Quiz master</h2><span class="sm" id="tvstat"></span></div>${info}</div>`;
+}
+function setupHTML(){
+  const names=[0,1,2,3].map(i=>`<label><span><i class="dot" style="background:${COL[i]}"></i>Player ${i+1}</span><input type="text" data-act="name" data-i="${i}" value="${esc(S.players[i]||"")}" placeholder="${i>=3?"(optional)":""}" autocomplete="off"></label>`).join("");
+  const loaded=DATA.rounds.length;const saved=store.get("quiz.settings")||{};
+  return `<div class="setup"><div class="wrap"><h1>Quiz night</h1>
+  <div class="panel"><h2>1. Load your questions</h2>
+    <p>Paste the link from Google Sheets: File, Share, Publish to web, choose your tab and “Comma-separated values (.csv)”, then copy the link.</p>
+    <div class="rowf"><input type="url" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv" value="${esc(saved.url||"")}" aria-label="Google Sheets link"><button class="btn go" data-act="loadsheet">Load sheet</button></div>
+    <div class="rowf"><button class="btn" data-act="loadfile">Open a CSV file…</button><button class="btn" data-act="loadsample">Try a sample quiz</button><input type="file" id="fileIn" accept=".csv,text/csv" hidden></div>
+    <div class="rowf">${BUILTIN.map((b,i)=>`<button class="btn" data-act="loadbuiltin" data-i="${i}">${esc(b[0])}</button>`).join("")}</div>
+    <div id="loadmsg" class="msg ${loaded?"ok":""}" ${loaded?"":"hidden"}>${loaded?`Loaded ${DATA.rounds.length} rounds, ${DATA.rounds.reduce((a,r)=>a+r.qs.length,0)} questions${DATA.source?" from "+esc(DATA.source):""}.`:""}</div>
+  </div>
+  <div class="panel"><h2>2. Players</h2><div class="names">${names}</div><p class="sm">Leave the fourth name empty for three players.</p></div>
+  <div class="panel"><h2>3. How are you showing it?</h2><div class="seg">
+    <label><input type="radio" name="mode" value="single" data-act="mode" ${S.mode==="single"?"checked":""}><b>One screen</b><span>Mirror this device to the TV. Controls sit under the picture, and answers only appear when you reveal them.</span></label>
+    <label><input type="radio" name="mode" value="two" data-act="mode" ${S.mode==="two"?"checked":""}><b>Two screens</b><span>This window is private (answers and notes). Open the TV window and drag it to the TV. Works on a Mac with the TV as a second display.</span></label></div></div>
+  <div class="panel"><h2>4. Scores during a round</h2><div class="rowf"><select data-act="mid" aria-label="Mid-round scores"><option value="off" ${S.mid==="off"?"selected":""}>Only show scores between rounds</option><option value="close" ${S.mid==="close"?"selected":""}>Also show them mid-round when it's close</option><option value="always" ${S.mid==="always"?"selected":""}>Always show a score strip</option></select></div>
+    <label class="sm">“Close” means the top two are within <input type="number" min="0" max="20" value="${S.margin}" data-act="margin" style="width:70px;display:inline-block;min-height:36px;padding:4px 8px"> points. You can also show scores any time from More.</label></div>
+  <div class="rowf">${S.mode==="two"?`<button class="btn" data-act="tv">Open TV window</button>`:""}<button class="btn go" data-act="startnew" ${loaded?"":"disabled"}>Start quiz</button>${S.started&&loaded?`<button class="btn" data-act="resume">Carry on where we left off</button>`:""}</div>
+  </div></div>`;
+}
+
+/* ---------- render ---------- */
+let lastKey="";
+function render(){
+  const app=$("#app");
+  if(IS_TV){
+    const key=S.view+"|"+S.r+"|"+S.q+"|"+S.revealed+"|"+JSON.stringify(S.players)+(S.view==="scores"||S.view==="final"?JSON.stringify(scores()):"");
+    if(key!==lastKey||!$("#stage")){lastKey=key;app.innerHTML=`<div class="stage" id="stage">${displayHTML()}</div><div id="strip"></div><div class="waiting" id="hint">Click the screen for full screen</div>`;animateBars();setTimeout(()=>{const h=$("#hint");if(h)h.remove()},6000)}
+    updateStrip();return;
+  }
+  if(S.view==="setup"){lastKey="";app.innerHTML=setupHTML();return}
+  const hostMode=S.mode==="two";
+  const key=hostMode?"h|"+S.view+"|"+S.r+"|"+S.q+"|"+S.revealed:S.view+"|"+S.r+"|"+S.q+"|"+S.revealed+"|"+JSON.stringify(S.players)+(S.view==="scores"||S.view==="final"?JSON.stringify(scores()):"");
+  const ctl=$("#ctl");
+  if(key!==lastKey||!$("#ctl")){
+    lastKey=key;
+    app.innerHTML=(hostMode?hostHTML():`<div class="stage" id="stage">${displayHTML()}</div><div id="strip"></div>`)+`<div class="ctl ${S.hideBar&&!hostMode?"hidden":""}" id="ctl"></div>`;
+    animateBars();
+  }
+  const c=$("#ctl");const open=c.querySelector(".more")&&c.querySelector(".more").open;
+  c.innerHTML=controlsHTML();if(open){const m=c.querySelector(".more");if(m)m.open=true}
+  c.classList.toggle("hidden",S.hideBar&&!hostMode);
+  if(!hostMode)updateStrip();
+  applyMedia();
+}
+function updateStrip(){const s=$("#strip");if(!s)return;const on=stripVisible();const h=on?`<div class="strip">${stripHTML()}</div>`:"";if(s.dataset.h!==h){s.dataset.h=h;s.innerHTML=h}}
+function animateBars(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%")))}
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
+function openTV(){const w=window.open(location.pathname+"?view=tv","quiz-tv","popup,width=1280,height=720");if(!w)toast("The browser blocked the TV window. Allow pop-ups for this page, then try again.");else setTimeout(broadcast,800)}
+function setMsg(t,ok){const m=$("#loadmsg");if(!m)return;m.hidden=false;m.className="msg "+(ok?"ok":"err");m.textContent=t}
+function afterLoad(){setMsg(`Loaded ${DATA.rounds.length} rounds, ${DATA.rounds.reduce((a,r)=>a+r.qs.length,0)} questions.`,true);const b=document.querySelector('[data-act="startnew"]');if(b)b.disabled=false;S.started=S.started&&true}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{
+  if(IS_TV){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});return}
+  const b=e.target.closest("[data-act]");
+  if(!b){if(S.hideBar&&S.mode!=="two"&&S.view!=="setup")act(()=>{S.hideBar=false});return}
+  const a=b.dataset.act,i=+b.dataset.i;
+  try{
+  switch(a){
+    case "back":back();break;
+    case "primary":primary();break;
+    case "award":toggleAward(i);break;
+    case "scoresnow":act(()=>{S.midNow=!S.midNow});break;
+    case "play":mediaCmd("play");break;
+    case "pause":mediaCmd("pause");break;
+    case "adj":act(()=>{S.adj[i]=(S.adj[i]||0)+ +b.dataset.d});break;
+    case "tv":openTV();break;
+    case "hidebar":act(()=>{S.hideBar=true});break;
+    case "setup":act(()=>{S.view="setup"});break;
+    case "startnew":startNew();break;
+    case "resume":resume();break;
+    case "loadsample":setData(SAMPLE,"the sample quiz");afterLoad();break;
+    case "loadfile":$("#fileIn").click();break;
+    case "loadbuiltin":setMsg("Loading…",true);await loadFrom(BUILTIN[i][1],BUILTIN[i][0]);afterLoad();break;
+    case "loadsheet":{const u=$("#sheetUrl").value;if(!u.trim()){setMsg("Paste a link first.",false);break}
+      setMsg("Loading…",true);store.set("quiz.settings",{url:u});await loadFrom(sheetUrl(u),"your Google Sheet");afterLoad();break}
+  }
+  }catch(err){setMsg(err.message&&/fetch|network/i.test(err.message)?"Couldn't reach that link. Check you're online and that the sheet is published to the web (or opened from a web address, not a file).":err.message,false)}
+});
+document.addEventListener("change",e=>{
+  if(IS_TV)return;
+  const t=e.target;
+  if(t.id==="fileIn"&&t.files[0]){const rd=new FileReader();rd.onload=()=>{try{setData(rd.result,t.files[0].name);afterLoad()}catch(err){setMsg(err.message,false)}};rd.readAsText(t.files[0]);return}
+  const a=t.dataset&&t.dataset.act;if(!a)return;
+  if(a==="name"){const vals=[...document.querySelectorAll('input[data-act="name"]')].map(x=>x.value.trim());
+    const kept=vals.filter(Boolean);if(kept.length<2){toast("Keep at least two player names.");return}
+    S.players=kept;store.set("quiz.state",S);broadcast()}
+  if(a==="mode"){S.mode=t.value;store.set("quiz.state",S);S.view==="setup"?render():0;render()}
+  if(a==="mid"){act(()=>{S.mid=t.value})}
+  if(a==="margin"){S.margin=Math.max(0,+t.value||0);store.set("quiz.state",S)}
+  if(a==="jump"&&t.value!==""){const v=+t.value;t.value="";gotoRound(v)}
+});
+document.addEventListener("keydown",e=>{
+  if(IS_TV){if(e.key==="f"||e.key==="F")document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});return}
+  if(S.view==="setup"||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){if(e.target.tagName==="BUTTON"&&e.key!=="ArrowRight")return;e.preventDefault();primary()}
+  else if(e.key==="ArrowLeft"){e.preventDefault();back()}
+  else if(/^[1-4]$/.test(e.key))toggleAward(+e.key-1);
+  else if(e.key==="s"||e.key==="S")act(()=>{S.midNow=!S.midNow});
+  else if(e.key==="h"||e.key==="H")act(()=>{S.hideBar=!S.hideBar});
+});
+
+/* ---------- boot ---------- */
+(function boot(){
+  if(IS_TV){document.title="Quiz Night – TV";render();send({type:"hello"});return}
+  const saved=store.get("quiz.state"),d=store.get("quiz.data");
+  if(d){try{DATA=buildData(d.text,d.label)}catch(e){}}
+  if(saved){S=Object.assign(fresh(),saved);if(!DATA.rounds.length)S.view="setup";if(S.r>=DATA.rounds.length){S.r=0;S.view=S.view==="setup"?"setup":"title"}if(S.view!=="setup")S.hideBar=false}
+  S.players=S.players.filter(Boolean);
+  if(S.view!=="setup"&&S.started){}else if(S.view!=="setup")S.view="setup";
+  render();
+})();
+</script>
+</body>
+</html>
