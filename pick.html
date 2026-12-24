@@ -160,7 +160,7 @@ function render(){
     main=`<div class="kick">Your turn to choose</div><div class="q">${esc(S.players[S.turn])}, pick a category</div>`;
   }
   app.innerHTML=`<div class="players">${S.players.map((p,i)=>`<button class="pl ${i===S.turn&&!allDone?"turn":""} ${asking&&got===i?"got":""}" style="--c:${COL[i]}" data-act="player" data-i="${i}" aria-pressed="${asking&&got===i}"><span>${esc(p)}</span><b>${t[i]}</b><small>${asking&&got===i?"✓ point":i===S.turn&&!allDone?"their turn":""}</small></button>`).join("")}</div>
-  <div class="cats" ${S.view==="scores"||allDone?"hidden":""}>${CATS.map((c,i)=>{const left=c.qs.filter(q=>!S.seen[key(c,q)]).length;return `<button class="cat ${asking&&c===C?"on":""} ${left?"":"done"}" data-act="cat" data-i="${i}">${esc(c.name)}<small>${left?left+" left":"done"}</small></button>`}).join("")}</div>
+  <div class="cats" ${S.view!=="pick"||allDone?"hidden":""}>${CATS.map((c,i)=>{const left=c.qs.filter(q=>!S.seen[key(c,q)]).length;return `<button class="cat ${asking&&c===C?"on":""} ${left?"":"done"}" data-act="cat" data-i="${i}">${esc(c.name)}<small>${left?left+" left":"done"}</small></button>`}).join("")}</div>
   <div class="main"><div class="inner">${main}</div></div>
   <div class="ctl">${asking&&(S.shown||S.q>0)?`<button class="btn" data-act="back">Back</button>`:""}${primary}${S.view!=="scores"&&!allDone?`<button class="btn" data-act="scores">Scores</button>`:""}<button class="btn" data-act="setup">Setup</button></div>`;
 }
@@ -173,7 +173,7 @@ const actions={
     if(S.started&&!confirm("Start a new game? This clears the current scores."))return;
     Object.assign(S,{players:names,awards:{},seen:{},turn:0,cat:null,q:0,shown:false,started:true,view:"pick"});msg="";
   },
-  resume(){S.view=cat()?"q":"pick"},
+  resume(){const C=cat();S.view=C&&!done(C)?"q":"pick"},
   setup(){S.view="setup"},
   cat(i){
     const c=CATS[i];if(done(c))return;
